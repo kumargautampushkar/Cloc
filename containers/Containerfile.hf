@@ -1,0 +1,27 @@
+# Use the official NVIDIA PyTorch image as a base
+# FROM nvcr.io/nvidia/pytorch:24.09-py3
+FROM pytorch/pytorch:2.11.0-cuda12.8-cudnn9-devel
+# Set non-interactive for apt
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install system dependencies for OpenCV and X11
+RUN apt-get update && apt-get install -y \
+    libgl1 \
+    libglx-mesa0 \
+    libglib2.0-0 \
+    x11-apps \
+    && rm -rf /var/lib/apt/lists/*
+
+# Update pip and install SAM 3 dependencies
+# Note: In 2026, we use the specific SAM 3 compatible transformers
+# STEP 4/5: Install Python stack with the "Escape Hatch"
+RUN pip install --break-system-packages -U pip && \
+    pip install --break-system-packages \
+    "transformers>=4.48.0" \
+    "numpy<2.0.0" \
+    accelerate \
+    matplotlib \
+    pillow \
+    opencv-python
+
+WORKDIR /workspace

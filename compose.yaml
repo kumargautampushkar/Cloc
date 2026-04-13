@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  # --- Hugging Face Implementation ---
+  sam3-hf:
+    image: sam3-huggingface:latest
+    build:
+      context: .
+      dockerfile: containers/Containerfile.hf
+    container_name: sam3_hf_dev
+    privileged: true
+    env_file:
+      - .env
+    environment:
+      - DISPLAY=${DISPLAY}
+      - XAUTHORITY=${XAUTHORITY}
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      # Tell HuggingFace to store models in /workspace/assets
+      - HF_HOME=/workspace/assets
+    volumes:
+      # Mount the project root to /workspace (Note the :Z for SELinux)
+      - ./:/workspace:Z
+      # X11 Display Socket
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      # X11 Authority (needed for some Fedora/Wayland setups)
+      - ${XAUTHORITY}:/tmp/.Xauthority:rw
+    working_dir: /workspace
+    devices:
+      - nvidia.com/gpu=all
+    stdin_open: true
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    tty: true
+
+  # --- Official Meta/FAIR Implementation ---
+  sam3-official:
+    image: sam3-official:latest
+    build:
+      context: .
+      dockerfile: containers/Containerfile.official
+    container_name: sam3_official_dev
+    env_file:
+      - .env
+    environment:
+      - DISPLAY=${DISPLAY}
+      - XAUTHORITY=${XAUTHORITY}
+      # Tell HuggingFace to store models in /workspace/assets
+      - HF_HOME=/workspace/assets
+    volumes:
+      - ./:/workspace:Z
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ${XAUTHORITY}:/tmp/.Xauthority:rw
+    working_dir: /workspace
+    devices:
+      - nvidia.com/gpu=all
+    stdin_open: true
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    tty: true
+
+# Model weights are persisted in ./assets on the host.
+# This folder is gitignored — never commit weights to version control.

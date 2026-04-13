@@ -1,0 +1,16 @@
+# Secrets — never commit these
+.env
+token
+
+# Model weights & assets — too large for git
+assets/
+
+# Model weights & data
+data/
+weight/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+output.txt

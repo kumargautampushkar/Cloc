@@ -1,0 +1,48 @@
+# We use the NVIDIA PyTorch image because it includes nvcc, 
+# headers, and optimized libraries (cuDNN/NCCL) out of the box.
+FROM nvcr.io/nvidia/pytorch:24.03-py3
+
+# 1. Environment Setup
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+# 2. Install System Dependencies
+# We need 'ninja' for fast C++ compilation of SAM 3's CUDA kernels
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    build-essential \
+    ninja-build \
+    libgl1-mesa-glx \
+    libglib2.0-0 \
+    libsm6 \
+    libxext6 \
+    libxrender1 \
+    && rm -rf /var/lib/apt/lists/*
+
+# 3. Upgrade Core Python Tools
+RUN pip install --no-cache-dir --upgrade pip setuptools wheel
+
+# 4. Install SAM 3 Specific Requirements
+# SAM 3 research code typically depends on these for PCS and Video tracking
+RUN pip install --no-cache-dir \
+    opencv-python \
+    matplotlib \
+    timm \
+    supervision \
+    pycocotools \
+    onnx \
+    onnxruntime-gpu \
+    scipy \
+    "numpy<2.0.0"
+
+# 5. The Build Layer
+# This installs the official SAM 3 package from Meta's research repo.
+# If you are mounting the code via volumes for development, 
+# you can comment this out and run 'pip install -e .' inside the container.
+RUN pip install git+https://github.com/facebookresearch/segment-anything-3.git
+
+WORKDIR /workspace
+
+# Set default to Bash for interactive development
+CMD ["/bin/bash"]
